@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.*" />
+  </ItemGroup>
+  <!-- 3주차에 만든 DLL을 실행 폴더로 복사합니다. -->
+  <ItemGroup>
+    <None Include="..\..\week3_cpp\build\Release\bmd_core.dll" Condition="Exists('..\..\week3_cpp\build\Release\bmd_core.dll')"
+          Link="bmd_core.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../week3_cpp/build/libbmd_core.so" Condition="Exists('../../week3_cpp/build/libbmd_core.so')"
+          Link="libbmd_core.so" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
