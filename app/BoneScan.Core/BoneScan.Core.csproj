@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="fo-dicom" Version="5.2.6" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.*" />
+  </ItemGroup>
+  <!-- native/에서 빌드한 C++ DLL을 실행 폴더로 복사합니다. -->
+  <ItemGroup>
+    <None Include="..\..\native\build\Release\bonescan.dll" Condition="Exists('..\..\native\build\Release\bonescan.dll')"
+          Link="bonescan.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../native/build/libbonescan.so" Condition="Exists('../../native/build/libbonescan.so')"
+          Link="libbonescan.so" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
