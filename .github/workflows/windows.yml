@@ -1,0 +1,49 @@
+name: Windows build and test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: pip install numpy scipy matplotlib tifffile pytest
+      - name: Python tests
+        run: pytest -v
+      - name: Python reference values
+        run: python scripts/make_samples.py
+      - name: C++ build and test
+        run: |
+          cmake -S native -B native/build -A x64
+          cmake --build native/build --config Release
+          ctest --test-dir native/build -C Release --output-on-failure --verbose
+      - name: C# tests
+        run: dotnet test app/BoneScan.Tests --logger "console;verbosity=normal"
+      - name: Scan from the simulator and capture the window
+        shell: pwsh
+        run: |
+          dotnet build app/BoneScan.Viewer -c Release -o out
+          $sim = Start-Process python -ArgumentList "app/simulator.py" -PassThru -NoNewWindow
+          Start-Sleep 4
+          $app = Start-Process out/BoneScan.Viewer.exe -ArgumentList "--screenshot","$PWD/viewer.png" -PassThru
+          if (-not $app.WaitForExit(60000)) { $app.Kill(); throw "viewer did not finish" }
+          Stop-Process $sim.Id
+          if ($app.ExitCode -ne 0) { throw "scan failed: $($app.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: viewer
+          path: viewer.png
+          if-no-files-found: ignore

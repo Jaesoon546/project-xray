@@ -1,0 +1,27 @@
+<Window x:Class="BoneScan.Viewer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="이중에너지 X선 뼈 검출 (연구용)" Width="1040" Height="640" MinWidth="820" MinHeight="520"
+        FontFamily="Malgun Gothic" FontSize="13">
+    <DockPanel Margin="16">
+        <TextBlock DockPanel.Dock="Bottom" x:Name="StatusText" Margin="0,12,0,0" TextWrapping="Wrap"
+                   Text="가상 장비를 켠 뒤 스캔을 누르세요." />
+        <StackPanel DockPanel.Dock="Right" Width="270" Margin="16,0,0,0">
+            <Button x:Name="ScanButton" Content="스캔" Padding="10" FontSize="15" Click="OnScanClick" />
+            <TextBlock x:Name="VerdictText" Margin="0,16,0,4" FontSize="20" FontWeight="SemiBold" Text="결과 없음" />
+            <TextBlock x:Name="DetailText" Margin="0,0,0,12" LineHeight="21" />
+            <CheckBox x:Name="ScoreCheck" Content="점수 지도 보기" Margin="0,0,0,12" Checked="OnViewChanged" Unchecked="OnViewChanged" />
+            <Button x:Name="DicomButton" Content="DICOM으로 저장" Padding="6" IsEnabled="False" Click="OnDicomClick" />
+            <TextBlock Text="최근 결과" Margin="0,16,0,4" />
+            <ListBox x:Name="HistoryList" Height="190" />
+        </StackPanel>
+        <Border Background="Black">
+            <Viewbox Stretch="Uniform">
+                <Grid>
+                    <Image x:Name="ScanImage" Stretch="None" />
+                    <Canvas x:Name="Overlay" />
+                </Grid>
+            </Viewbox>
+        </Border>
+    </DockPanel>
+</Window>
