@@ -37,23 +37,37 @@ def tissue_mask(high, p=Params()):
 def fit_tissue(low, high, mask):
     """조직만 있을 때의 관계 low = c0 + c1*high + c2*high^2 의 계수를 최소제곱으로 구합니다."""
     # 1) high[mask]로 조직 픽셀만 고릅니다  2) 열이 1, x, x^2인 행렬을 만듭니다  3) np.linalg.lstsq로 풉니다
-    raise NotImplementedError("직접 구현 1")
+    x = high[mask]
+    y = low[mask]
+    a = np.column_stack([np.ones_like(x), x, x**2])
+    coef, *_ = np.linalg.lstsq(a, y, rcond=None)
+    return coef
+    #raise NotImplementedError("직접 구현 1")
 
 
 def bone_signal(low, high, coef):
     """조직 곡선으로 예측한 low를 실제 low에서 뺍니다. 뼈가 있으면 양수가 남습니다."""
-    raise NotImplementedError("직접 구현 2")
+    predicted = coef[0] + (coef[1] * high) + (coef[2] * high**2)
+    return low - predicted
+    #raise NotImplementedError("직접 구현 2")
 
 
 def robust_sigma(values):
     """중앙값 절대편차로 구한 표준편차: 1.4826 * median(|x - median(x)|)"""
-    raise NotImplementedError("직접 구현 3")
+    center = np.median(values)
+    deviation = 1.4826 * np.median(abs(values - center))
+    return deviation
+    #raise NotImplementedError("직접 구현 3")
 
 
 def solve_shift(gxx, gxy, gyy, gxr, gyr):
     """[gxx gxy; gxy gyy][u; v] = [gxr; gyr] 를 풀어 (u, v)를 구합니다."""
     # 미지수 2개, 식 2개입니다. 노트북 01의 두 에너지 식처럼 종이에 먼저 풀어 보세요. 입력은 배열일 수도 있습니다.
-    raise NotImplementedError("직접 구현 4")
+    det = gxx * gyy - gxy * gxy 
+    u = (gxr * gyy - gyr * gxy) / det 
+    v = (gyr * gxx - gxr * gxy) / det
+    return u, v
+    #raise NotImplementedError("직접 구현 4")
 
 
 def fit_tissue_robust(low, high, mask, rounds=3):
